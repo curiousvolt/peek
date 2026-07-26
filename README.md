@@ -2,8 +2,8 @@
   <h1>🔍 Peek</h1>
   <p><strong>A lightweight Android app for quick, incognito link previews without tab clutter.</strong></p>
 
-  [![Version](https://img.shields.io/badge/Version-v1.0.0-blue.svg)](https://github.com/)
-  [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](LICENSE)
+  [![Version](https://img.shields.io/badge/Version-v1.0.0-blue.svg)](https://github.com/curiousvolt/peek)
+  [![License](https://img.shields.io/badge/License-Apache_2.0-green.svg)](https://github.com/curiousvolt/peek/blob/main/LICENSE)
   [![Android](https://img.shields.io/badge/Platform-Android%207.0%2B-orange.svg)](https://developer.android.com)
   [![Kotlin](https://img.shields.io/badge/Language-Kotlin-purple.svg)](https://kotlinlang.org/)
   [![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4.svg)](https://developer.android.com/jetpack/compose)
