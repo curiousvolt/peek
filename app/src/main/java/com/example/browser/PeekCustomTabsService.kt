@@ -11,7 +11,7 @@ class PeekCustomTabsService : CustomTabsService() {
         sessionToken: CustomTabsSessionToken,
         url: android.net.Uri?,
         extras: Bundle?,
-        otherLikelyBundles: MutableList<Bundle>?
+        otherLikelyBundles: MutableList<Bundle>?,
     ): Boolean = true
     override fun extraCommand(commandName: String, args: Bundle?): Bundle? = null
     override fun updateVisuals(sessionToken: CustomTabsSessionToken, bundle: Bundle?): Boolean = true
@@ -23,7 +23,7 @@ class PeekCustomTabsService : CustomTabsService() {
         sessionToken: CustomTabsSessionToken,
         message: String,
         extras: Bundle?
-    ): Int = CustomTabsService.RESULT_SUCCESS
+    ): Int = RESULT_SUCCESS
     override fun validateRelationship(
         sessionToken: CustomTabsSessionToken,
         relation: Int,

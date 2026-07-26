@@ -10,7 +10,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -43,7 +42,7 @@ fun MainBrowserScreen(
     viewModel: BrowserViewModel,
     onClose: () -> Unit,
     onPopOut: (String, String?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val isSetupMode by viewModel.isSetupMode.collectAsState()
 
@@ -65,7 +64,7 @@ fun SetupScreen(viewModel: BrowserViewModel, modifier: Modifier = Modifier) {
     val appIcon = remember(context.packageName) {
         try {
             pm.getApplicationIcon(context.packageName).toBitmap().asImageBitmap()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
@@ -164,7 +163,7 @@ fun SetupScreen(viewModel: BrowserViewModel, modifier: Modifier = Modifier) {
                                     val intent = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
                                     try {
                                         context.startActivity(intent)
-                                    } catch (e: Exception) {
+                                    } catch (_: Exception) {
                                         context.startActivity(Intent(Settings.ACTION_SETTINGS))
                                     }
                                 },
@@ -206,7 +205,7 @@ fun SetupScreen(viewModel: BrowserViewModel, modifier: Modifier = Modifier) {
                                     val intent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION)
                                     try {
                                         context.startActivity(intent)
-                                    } catch (e: Exception) {}
+                                    } catch (_: Exception) {}
                                 },
                                 modifier = Modifier.fillMaxWidth().height(48.dp),
                                 shape = RoundedCornerShape(12.dp)
@@ -275,7 +274,7 @@ fun PeekOverlayScreen(
     viewModel: BrowserViewModel,
     onClose: () -> Unit,
     onPopOut: (String, String?) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val url by viewModel.url.collectAsState()
     val title by viewModel.title.collectAsState()
@@ -285,7 +284,7 @@ fun PeekOverlayScreen(
     val isAdBlockerEnabled by viewModel.isAdBlockerEnabled.collectAsState()
     val installedBrowsers by viewModel.installedBrowsers.collectAsState()
 
-    var isVisible by remember { mutableStateOf(false) }
+    var isVisible by remember { mutableStateOf(value = false) }
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
     var showBrowserSelector by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -436,7 +435,7 @@ fun PeekOverlayScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = if (title.isNotEmpty()) title else viewModel.extractDomain(url),
+                                    text = title.ifEmpty { viewModel.extractDomain(url) },
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,

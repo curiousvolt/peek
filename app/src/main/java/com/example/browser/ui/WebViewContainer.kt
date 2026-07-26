@@ -3,7 +3,7 @@ package com.example.browser.ui
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.Bitmap
-import android.net.Uri
+import androidx.core.net.toUri
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -30,7 +30,7 @@ fun WebViewContainer(
     isExceptionDomain: (String) -> Boolean,
     onStateUpdate: (title: String?, progress: Int?, isLoading: Boolean?, canGoBack: Boolean?, canGoForward: Boolean?) -> Unit,
     modifier: Modifier = Modifier,
-    onWebViewCreated: ((WebView) -> Unit)? = null
+    onWebViewCreated: ((WebView) -> Unit)? = null,
 ) {
     val context = LocalContext.current
 
@@ -50,7 +50,6 @@ fun WebViewContainer(
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                databaseEnabled = true
                 useWideViewPort = true
                 loadWithOverviewMode = true
                 setSupportZoom(true)
@@ -88,49 +87,49 @@ fun WebViewContainer(
 
     AndroidView(
         factory = { webView },
-        modifier = modifier.fillMaxSize(),
-        update = { wv ->
-            // Set Custom WebViewClient
-            wv.webViewClient = object : WebViewClient() {
+        modifier = modifier.fillMaxSize()
+    ) { wv ->
+        // Set Custom WebViewClient
+        wv.webViewClient = object : WebViewClient() {
 
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                    val reqUrl = request?.url?.toString() ?: return false
-                    
-                    if (isExceptionDomain(reqUrl)) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(reqUrl))
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(intent)
-                            return true
-                        } catch (e: Exception) {
-                            // If it fails to open (e.g. app not installed and no browser can handle it), fallback
-                        }
+            override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                val reqUrl = request?.url?.toString() ?: return false
+                
+                if (isExceptionDomain(reqUrl)) {
+                    try {
+                        val intent = Intent(Intent.ACTION_VIEW, reqUrl.toUri())
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(intent)
+                        return true
+                    } catch (_: Exception) {
+                        // If it fails to open (e.g. app not installed and no browser can handle it), fallback
                     }
-                    
-                    // Allow mailto, tel, etc to open outside
-                    if (!reqUrl.startsWith("http://") && !reqUrl.startsWith("https://")) {
-                        try {
-                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(reqUrl))
-                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(intent)
-                            return true
-                        } catch (e: Exception) {
-                            return false
-                        }
+                }
+                
+                // Allow mailto, tel, etc to open outside
+                if ((!reqUrl.startsWith("http://")) && (!reqUrl.startsWith("https://"))) {
+                    return try {
+                        val intent = Intent(Intent.ACTION_VIEW, reqUrl.toUri())
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        context.startActivity(intent)
+                        true
+                    } catch (_: Exception) {
+                        false
                     }
-
-                    return false // Load inside this webview
                 }
 
-                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
-                    val reqUrl = request?.url?.toString()
-                    if (isAdBlockerEnabled && reqUrl != null) {
-                        if (adBlockerEngine.isAdOrTracker(reqUrl)) {
-                            return adBlockerEngine.createEmptyResponse()
-                        }
+                return false // Load inside this webview
+            }
+
+            override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                val reqUrl = request?.url?.toString()
+                if ((isAdBlockerEnabled) && (reqUrl != null)) {
+                    if (adBlockerEngine.isAdOrTracker(reqUrl)) {
+                        return adBlockerEngine.createEmptyResponse()
                     }
-                    return super.shouldInterceptRequest(view, request)
                 }
+                return super.shouldInterceptRequest(view, request)
+            }
 
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
@@ -185,6 +184,5 @@ fun WebViewContainer(
                 wv.loadUrl(url)
             }
         }
-    )
 }
 

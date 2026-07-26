@@ -1,6 +1,7 @@
 package com.example.browser.adblock
 
 import android.webkit.WebResourceResponse
+import androidx.core.net.toUri
 import java.io.ByteArrayInputStream
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -48,7 +49,7 @@ class AdBlockerEngine {
         "indexww.com",
         "media.net",
         "serving-sys.com",
-        "yieldmo.com"
+        "yieldmo.com",
     )
 
     private val adKeywords = listOf(
@@ -66,7 +67,7 @@ class AdBlockerEngine {
         "gtag/js",
         "pixel.gif",
         "telemetry",
-        "tracking_code"
+        "tracking_code",
     )
 
     fun isAdOrTracker(url: String): Boolean {
@@ -76,16 +77,16 @@ class AdBlockerEngine {
 
         // Check exact domain or subdomain match
         try {
-            val uriHost = android.net.Uri.parse(url).host?.lowercase() ?: ""
+            val uriHost = url.toUri().host?.lowercase() ?: ""
             if (uriHost.isNotEmpty()) {
                 for (domain in adDomains) {
-                    if (uriHost == domain || uriHost.endsWith(".$domain")) {
+                    if ((uriHost == domain) || (uriHost.endsWith(".$domain"))) {
                         blockedCount.incrementAndGet()
                         return true
                     }
                 }
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             // Ignore parse exceptions
         }
 
@@ -106,9 +107,5 @@ class AdBlockerEngine {
             "UTF-8",
             ByteArrayInputStream("".toByteArray())
         )
-    }
-
-    fun resetStats() {
-        blockedCount.set(0)
     }
 }

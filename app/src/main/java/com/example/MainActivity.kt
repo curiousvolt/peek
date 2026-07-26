@@ -9,7 +9,7 @@ import com.example.browser.ui.MainBrowserScreen
 import com.example.browser.viewmodel.BrowserViewModel
 import com.example.ui.theme.PeekBrowserTheme
 import android.content.Intent
-import android.net.Uri
+import androidx.core.net.toUri
 
 class MainActivity : ComponentActivity() {
     private val browserViewModel: BrowserViewModel by viewModels()
@@ -26,9 +26,9 @@ class MainActivity : ComponentActivity() {
         val intentUrl = intent.dataString
         val callerPackage = referrer?.host ?: intent.getStringExtra(android.provider.Browser.EXTRA_APPLICATION_ID)
         
-        if (intentUrl != null && !browserViewModel.shouldIntercept(callerPackage)) {
+        if ((intentUrl != null) && (!browserViewModel.shouldIntercept(callerPackage))) {
             val cleanUrl = browserViewModel.cleanUrl(intentUrl)
-            val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl))
+            val browserIntent = Intent(Intent.ACTION_VIEW, cleanUrl.toUri())
             val fallback = browserViewModel.fallbackBrowser.value
             if (fallback.isNotEmpty()) {
                 browserIntent.setPackage(fallback)
@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
             }
             try {
                 startActivity(browserIntent)
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 startActivity(Intent.createChooser(browserIntent, "Open with..."))
             }
             finish()
@@ -55,19 +55,19 @@ class MainActivity : ComponentActivity() {
                     onClose = { finish() },
                     onPopOut = { url, packageName ->
                         val cleanUrl = browserViewModel.cleanUrl(url)
-                        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(cleanUrl))
+                        val browserIntent = Intent(Intent.ACTION_VIEW, cleanUrl.toUri())
                         if (packageName != null) {
                             browserIntent.setPackage(packageName)
                             try {
                                 startActivity(browserIntent)
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 startActivity(Intent.createChooser(browserIntent, "Open with..."))
                             }
                         } else {
                             startActivity(Intent.createChooser(browserIntent, "Open with..."))
                         }
                         finish()
-                    }
+                    },
                 )
             }
         }

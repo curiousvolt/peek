@@ -4,8 +4,9 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.provider.Settings
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import com.example.browser.adblock.AdBlockerEngine
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 data class BrowserAppInfo(
     val packageName: String,
     val appName: String,
-    val isEnabled: Boolean = true
+    val isEnabled: Boolean = true,
 )
 
 class BrowserViewModel(application: Application) : AndroidViewModel(application) {
@@ -31,10 +32,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val _progress = MutableStateFlow(0)
     val progress: StateFlow<Int> = _progress.asStateFlow()
 
-    private val _isLoading = MutableStateFlow(false)
+    private val _isLoading = MutableStateFlow(value = false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    private val _canGoBack = MutableStateFlow(false)
+    private val _canGoBack = MutableStateFlow(value = false)
     val canGoBack: StateFlow<Boolean> = _canGoBack.asStateFlow()
 
     private val _isAdBlockerEnabled = MutableStateFlow(true)
@@ -59,35 +60,23 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val _fallbackBrowser = MutableStateFlow(sharedPrefs.getString("fallback_browser", "") ?: "")
     val fallbackBrowser: StateFlow<String> = _fallbackBrowser.asStateFlow()
 
+    @Suppress("unused")
     fun setFallbackBrowser(packageName: String) {
         _fallbackBrowser.value = packageName
-        sharedPrefs.edit().putString("fallback_browser", packageName).apply()
+        sharedPrefs.edit { putString("fallback_browser", packageName) }
     }
 
-    val socialApps = listOf(
-        "org.telegram",
-        "com.instagram",
-        "com.twitter",
-        "com.facebook",
-        "com.whatsapp",
-        "com.discord",
-        "com.zhiliaoapp.musically",
-        "com.snapchat",
-        "com.linkedin",
-        "com.reddit"
-    )
-    
     val knownBrowsers = listOf(
         "com.android.chrome",
         "org.mozilla.firefox",
         "com.opera.browser",
         "com.microsoft.emmx",
         "com.brave.browser",
-        "com.duckduckgo.mobile.android"
+        "com.duckduckgo.mobile.android",
     )
 
     fun shouldIntercept(callerPackage: String?): Boolean {
-        if (callerPackage != null && knownBrowsers.any { callerPackage.contains(it) }) {
+        if ((callerPackage != null) && (knownBrowsers.any { callerPackage.contains(it) })) {
             return false
         }
         return true
@@ -108,7 +97,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         _hasOverlayPermission.value = Settings.canDrawOverlays(context)
         
         // Check default browser
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("http://www.google.com"))
+        val intent = Intent(Intent.ACTION_VIEW, "https://www.google.com".toUri())
         val resolveInfo = context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
         _isDefaultBrowser.value = resolveInfo?.activityInfo?.packageName == context.packageName
     }
@@ -116,7 +105,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private fun loadInstalledBrowsers() {
         val context = getApplication<Application>().applicationContext
         val pm = context.packageManager
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("http://www.google.com"))
+        val intent = Intent(Intent.ACTION_VIEW, "https://www.google.com".toUri())
         val resolveInfos = pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
         
         val browsers = resolveInfos.mapNotNull { info ->
@@ -141,7 +130,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         } else {
             disabledBrowsers.add(packageName)
         }
-        sharedPrefs.edit().putStringSet("disabled_browsers", disabledBrowsers.toSet()).apply()
+        sharedPrefs.edit { putStringSet("disabled_browsers", disabledBrowsers.toSet()) }
         loadInstalledBrowsers() // Refresh list
     }
 
@@ -188,17 +177,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         back?.let { _canGoBack.value = it }
     }
 
-    fun toggleAdBlocker() {
-        _isAdBlockerEnabled.value = !_isAdBlockerEnabled.value
-    }
-    
-    fun setSetupMode(enabled: Boolean) {
-        _isSetupMode.value = enabled
-    }
-
     fun cleanUrl(url: String): String {
         try {
-            val uri = android.net.Uri.parse(url)
+            val uri = url.toUri()
             if (uri.query.isNullOrEmpty()) return url
 
             val trackingParams = setOf(
@@ -219,7 +200,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
             return builder.build().toString()
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             return url
         }
     }
@@ -233,9 +214,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun extractDomain(url: String): String {
         return try {
-            val uri = android.net.Uri.parse(url)
+            val uri = url.toUri()
             uri.host?.removePrefix("www.") ?: url
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             url
         }
     }
