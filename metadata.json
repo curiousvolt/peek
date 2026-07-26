@@ -1,0 +1,6 @@
+{
+  "name": "Peek",
+  "description": "Lightweight privacy browser with quick slide-up link previews and built-in ad blocker.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

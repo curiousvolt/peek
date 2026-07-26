@@ -1,0 +1,12 @@
+Peek is a lightweight, incognito overlay browser for Android designed to eliminate single-use browser tabs and tab bar clutter.
+
+When you tap a link in any app (Slack, Twitter, Telegram, Gmail, etc.), Peek opens an instant, slide-up preview overlay without interrupting your workflow. Peek automatically strips tracking parameters (utm_*, fbclid, gclid, etc.), blocks ads and trackers, and lets you pop out to your preferred main browser with real app icons whenever you want to keep reading.
+
+Key Features:
+- Instant slide-up overlay link previews
+- Privacy-first incognito browsing (automatic cache & cookie cleanup on close)
+- Built-in ad & tracking resource blocker
+- Automatic URL tracking parameter cleaning
+- Smart pop-out browser selector with native app icons
+- Direct app routing for YouTube, Instagram, WhatsApp, X, and LinkedIn
+- Open-source & 100% telemetry-free

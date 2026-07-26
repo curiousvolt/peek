@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Outer solid circle (Black) -->
+    <path android:fillColor="#000000" android:pathData="M54,20 a34,34 0 1,0 0,68 a34,34 0 1,0 0,-68" />
+
+    <!-- Eye Sclera (White) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,44 c-9,0 -16,6 -18.5,10 c2.5,4 9.5,10 18.5,10 s16,-6 18.5,-10 c-2.5,-4 -9.5,-10 -18.5,-10 z" />
+        
+    <!-- Eye Pupil (Black) -->
+    <path android:fillColor="#000000" android:pathData="M54,49 a5,5 0 1,0 0,10 a5,5 0 1,0 0,-10" />
+</vector>
+
