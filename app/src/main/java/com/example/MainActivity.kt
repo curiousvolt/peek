@@ -59,7 +59,7 @@ class MainActivity : ComponentActivity() {
             PeekBrowserTheme(accentColorName = accentColor) {
                 MainBrowserScreen(
                     viewModel = browserViewModel,
-                    onClose = { finish() },
+                    onClose = { finishAndRemoveTask() },
                     onPopOut = { url, packageName ->
                         val cleanUrl = browserViewModel.cleanUrl(url)
                         val browserIntent = Intent(Intent.ACTION_VIEW, cleanUrl.toUri())
@@ -73,7 +73,7 @@ class MainActivity : ComponentActivity() {
                         } else {
                             startActivity(Intent.createChooser(browserIntent, "Open with..."))
                         }
-                        finish()
+                        finishAndRemoveTask()
                     },
                 )
             }
