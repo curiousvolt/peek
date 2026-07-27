@@ -8,6 +8,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
@@ -50,18 +51,20 @@ fun PeekBrowserTheme(
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val primaryColor = when (accentColorName) {
-        "blue" -> Color(0xFF24A1DE)
-        "pink" -> Color(0xFFEC4899)
-        "green" -> Color(0xFF10B981)
-        "purple" -> Color(0xFF8B5CF6)
-        else -> if (darkTheme) AccentLightGrey else AccentBlack
+    val primaryColor = remember(accentColorName, darkTheme) {
+        when (accentColorName) {
+            "blue" -> Color(0xFF24A1DE)
+            "pink" -> Color(0xFFEC4899)
+            "green" -> Color(0xFF10B981)
+            "purple" -> Color(0xFF8B5CF6)
+            else -> if (darkTheme) AccentLightGrey else AccentBlack
+        }
     }
 
     val baseColorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    val colorScheme = baseColorScheme.copy(
-        primary = primaryColor
-    )
+    val colorScheme = remember(accentColorName, darkTheme) {
+        baseColorScheme.copy(primary = primaryColor)
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,

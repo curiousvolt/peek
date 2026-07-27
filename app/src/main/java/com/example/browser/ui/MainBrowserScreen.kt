@@ -78,17 +78,18 @@ fun SetupScreen(viewModel: BrowserViewModel, modifier: Modifier = Modifier) {
         }
     }
 
-    // Refresh permissions on resume
-    LaunchedEffect(Unit) {
-        viewModel.checkPermissions()
-    }
+    // Permissions are already re-checked in Activity.onResume — no need for a second check here.
 
-    val gradientBrush = Brush.verticalGradient(
-        colors = listOf(
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-            MaterialTheme.colorScheme.background
+    val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
+    val backgroundColor = MaterialTheme.colorScheme.background
+    val gradientBrush = remember(surfaceVariantColor, backgroundColor) {
+        Brush.verticalGradient(
+            colors = listOf(
+                surfaceVariantColor.copy(alpha = 0.35f),
+                backgroundColor
+            )
         )
-    )
+    }
     Surface(
         modifier = modifier.fillMaxSize(),
         color = MaterialTheme.colorScheme.background
@@ -244,13 +245,16 @@ fun SetupScreen(viewModel: BrowserViewModel, modifier: Modifier = Modifier) {
                     )
                     
                     val currentAccent by viewModel.accentColor.collectAsState()
-                    val accents = listOf(
-                        Triple("classic", "Slate", MaterialTheme.colorScheme.onSurface),
-                        Triple("blue", "Blue", Color(0xFF24A1DE)),
-                        Triple("pink", "Pink", Color(0xFFEC4899)),
-                        Triple("green", "Green", Color(0xFF10B981)),
-                        Triple("purple", "Purple", Color(0xFF8B5CF6))
-                    )
+                    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
+                    val accents = remember(onSurfaceColor) {
+                        listOf(
+                            Triple("classic", "Slate", onSurfaceColor),
+                            Triple("blue", "Blue", Color(0xFF24A1DE)),
+                            Triple("pink", "Pink", Color(0xFFEC4899)),
+                            Triple("green", "Green", Color(0xFF10B981)),
+                            Triple("purple", "Purple", Color(0xFF8B5CF6))
+                        )
+                    }
                     
                     Card(
                         shape = RoundedCornerShape(16.dp),
@@ -356,15 +360,25 @@ fun PeekOverlayScreen(
     var isVisible by remember { mutableStateOf(value = false) }
     var webViewInstance by remember { mutableStateOf<WebView?>(null) }
     var showBrowserSelector by remember { mutableStateOf(false) }
+    var showMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
     var offsetY by remember { mutableFloatStateOf(0f) }
+    var isDragging by remember { mutableStateOf(false) }
     val animatedOffsetY by animateFloatAsState(
-        targetValue = offsetY,
+        targetValue = if (isDragging) offsetY else if (!isVisible) offsetY else 0f,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "offsetY"
     )
+    val scrimAlpha by animateFloatAsState(
+        targetValue = if (isVisible) 0.5f else 0f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 300),
+        label = "scrimAlpha"
+    )
 
-    val enabledBrowsers = installedBrowsers.filter { it.isEnabled }
+    // Recomputed only when installedBrowsers changes, not on every recomposition
+    val enabledBrowsers by remember { derivedStateOf { installedBrowsers.filter { it.isEnabled } } }
+    // Cache extractDomain computation — only re-runs when url changes
+    val domain by remember(url) { derivedStateOf { viewModel.extractDomain(url) } }
 
     LaunchedEffect(Unit) {
         isVisible = true
@@ -425,7 +439,7 @@ fun PeekOverlayScreen(
                     // Middle Titles
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (title.isNotEmpty()) title else viewModel.extractDomain(url),
+                            text = if (title.isNotEmpty()) title else domain,
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface,
@@ -481,9 +495,8 @@ fun PeekOverlayScreen(
                                 },
                                 shape = RoundedCornerShape(20.dp),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                    containerColor = Color.Transparent
                                 ),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(130.dp)
@@ -523,7 +536,7 @@ fun PeekOverlayScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = if (isVisible) 0.5f else 0f))
+            .background(Color.Black.copy(alpha = scrimAlpha))
             .clickable { closeAnimated() },
         contentAlignment = Alignment.BottomCenter
     ) {
@@ -556,6 +569,7 @@ fun PeekOverlayScreen(
                             .pointerInput(Unit) {
                                 detectVerticalDragGestures(
                                     onDragEnd = {
+                                        isDragging = false
                                         if (offsetY > 150f) {
                                             closeAnimated()
                                         } else {
@@ -563,11 +577,12 @@ fun PeekOverlayScreen(
                                         }
                                     },
                                     onDragCancel = {
+                                        isDragging = false
                                         offsetY = 0f
                                     }
                                 ) { change, dragAmount ->
                                     change.consume()
-                                    // Only allow dragging downwards (positive offset)
+                                    isDragging = true
                                     offsetY = (offsetY + dragAmount).coerceAtLeast(0f)
                                 }
                             }
@@ -615,14 +630,14 @@ fun PeekOverlayScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = title.ifEmpty { viewModel.extractDomain(url) },
+                                    text = title.ifEmpty { domain },
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = viewModel.extractDomain(url),
+                                    text = domain,
                                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = 1,
@@ -632,7 +647,7 @@ fun PeekOverlayScreen(
                         }
 
                         // Actions
-                        var showMenu by remember { mutableStateOf(false) }
+                        // showMenu state hoisted to PeekOverlayScreen top — see line ~360
                         
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             IconButton(onClick = { showBrowserSelector = true }) {

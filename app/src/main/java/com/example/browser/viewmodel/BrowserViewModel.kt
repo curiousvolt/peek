@@ -8,10 +8,14 @@ import android.provider.Settings
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.browser.adblock.AdBlockerEngine
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class BrowserAppInfo(
     val packageName: String,
@@ -65,7 +69,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun setAccentColor(accent: String) {
         _accentColor.value = accent
-        sharedPrefs.edit().putString("accent_color", accent).apply()
+        sharedPrefs.edit { putString("accent_color", accent) }
     }
 
     @Suppress("unused")
@@ -111,25 +115,27 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun loadInstalledBrowsers() {
-        val context = getApplication<Application>().applicationContext
-        val pm = context.packageManager
-        val intent = Intent(Intent.ACTION_VIEW, "https://www.google.com".toUri())
-        val resolveInfos = pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
-        
-        val browsers = resolveInfos.mapNotNull { info ->
-            val packageName = info.activityInfo.packageName
-            // Exclude our own app
-            if (packageName == context.packageName) return@mapNotNull null
-            
-            val appName = info.loadLabel(pm).toString()
-            BrowserAppInfo(
-                packageName = packageName,
-                appName = appName,
-                isEnabled = !disabledBrowsers.contains(packageName)
-            )
-        }.distinctBy { it.packageName }
-        
-        _installedBrowsers.value = browsers
+        viewModelScope.launch {
+            val browsers = withContext(Dispatchers.IO) {
+                val context = getApplication<Application>().applicationContext
+                val pm = context.packageManager
+                val intent = Intent(Intent.ACTION_VIEW, "https://www.google.com".toUri())
+                // Use MATCH_ALL to ensure we get all installed browsers, not just the system default
+                val resolveInfos = pm.queryIntentActivities(intent, PackageManager.MATCH_ALL)
+
+                resolveInfos.mapNotNull { info ->
+                    val packageName = info.activityInfo.packageName
+                    if (packageName == context.packageName) return@mapNotNull null
+                    val appName = try { info.loadLabel(pm).toString() } catch (_: Exception) { packageName }
+                    BrowserAppInfo(
+                        packageName = packageName,
+                        appName = appName,
+                        isEnabled = !disabledBrowsers.contains(packageName)
+                    )
+                }.distinctBy { it.packageName }
+            }
+            _installedBrowsers.value = browsers
+        }
     }
 
     fun toggleBrowserEnabled(packageName: String) {

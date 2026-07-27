@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
         if ((intentUrl != null) && (!browserViewModel.shouldIntercept(callerPackage))) {
             val cleanUrl = browserViewModel.cleanUrl(intentUrl)
             val browserIntent = Intent(Intent.ACTION_VIEW, cleanUrl.toUri())
+            browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val fallback = browserViewModel.fallbackBrowser.value
             if (fallback.isNotEmpty()) {
                 browserIntent.setPackage(fallback)
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
                     onPopOut = { url, packageName ->
                         val cleanUrl = browserViewModel.cleanUrl(url)
                         val browserIntent = Intent(Intent.ACTION_VIEW, cleanUrl.toUri())
+                        browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         if (packageName != null) {
                             browserIntent.setPackage(packageName)
                             try {
