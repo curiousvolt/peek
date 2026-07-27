@@ -92,15 +92,28 @@ fun WebViewContainer(
                         }
                     }
                     
-                    // Allow mailto, tel, etc to open outside
+                    // Allow mailto, tel, custom intent schemes, etc. to open outside
                     if ((!reqUrl.startsWith("http://")) && (!reqUrl.startsWith("https://"))) {
                         return try {
-                            val intent = Intent(Intent.ACTION_VIEW, reqUrl.toUri())
+                            val intent = if (reqUrl.startsWith("intent://")) {
+                                Intent.parseUri(reqUrl, Intent.URI_INTENT_SCHEME)
+                            } else {
+                                Intent(Intent.ACTION_VIEW, reqUrl.toUri())
+                            }
                             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             context.startActivity(intent)
                             true
                         } catch (_: Exception) {
-                            false
+                            if (reqUrl.startsWith("intent://")) {
+                                try {
+                                    val parsedIntent = Intent.parseUri(reqUrl, Intent.URI_INTENT_SCHEME)
+                                    val fallbackUrl = parsedIntent.getStringExtra("browser_fallback_url")
+                                    if (!fallbackUrl.isNullOrEmpty()) {
+                                        view?.loadUrl(fallbackUrl)
+                                    }
+                                } catch (_: Exception) {}
+                            }
+                            true // Return true to prevent WebView from trying to load unknown scheme internally and showing 'Webpage not available'
                         }
                     }
 

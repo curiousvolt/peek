@@ -310,8 +310,9 @@ fun PeekOverlayScreen(
     if (showBrowserSelector) {
         ModalBottomSheet(
             onDismissRequest = { showBrowserSelector = false },
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 0.dp
+            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+            tonalElevation = 0.dp,
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -319,8 +320,11 @@ fun PeekOverlayScreen(
                     .padding(bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 8.dp)
             ) {
                 Text(
-                    text = "Open with...",
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    text = "Open link with...",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    ),
                     modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)
                 )
                 
@@ -336,11 +340,13 @@ fun PeekOverlayScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                                .clip(RoundedCornerShape(12.dp))
                                 .clickable {
                                     showBrowserSelector = false
                                     onPopOut(url, browser.packageName)
                                 }
-                                .padding(horizontal = 24.dp, vertical = 14.dp),
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             BrowserIcon(
@@ -350,7 +356,10 @@ fun PeekOverlayScreen(
                             Spacer(modifier = Modifier.width(16.dp))
                             Text(
                                 text = browser.appName,
-                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium)
+                                style = MaterialTheme.typography.bodyLarge.copy(
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
                             )
                         }
                     }
@@ -466,7 +475,11 @@ fun PeekOverlayScreen(
                             }
                             Box {
                                 IconButton(onClick = { showMenu = true }) {
-                                    Icon(Icons.Default.MoreVert, contentDescription = "More")
+                                    Icon(
+                                        Icons.Default.MoreVert,
+                                        contentDescription = "More",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
                                 }
                                 DropdownMenu(
                                     expanded = showMenu,
@@ -475,7 +488,13 @@ fun PeekOverlayScreen(
                                     if (canGoBack) {
                                         DropdownMenuItem(
                                             text = { Text("Go Back") },
-                                            leadingIcon = { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null) },
+                                            leadingIcon = {
+                                                Icon(
+                                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onSurface
+                                                )
+                                            },
                                             onClick = {
                                                 showMenu = false
                                                 webViewInstance?.goBack()
@@ -484,7 +503,13 @@ fun PeekOverlayScreen(
                                     }
                                     DropdownMenuItem(
                                         text = { Text("Share") },
-                                        leadingIcon = { Icon(Icons.Default.Share, contentDescription = null) },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Default.Share,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        },
                                         onClick = {
                                             showMenu = false
                                             val cleanUrl = viewModel.cleanUrl(url)
@@ -499,7 +524,13 @@ fun PeekOverlayScreen(
                                     )
                                     DropdownMenuItem(
                                         text = { Text("Copy Link") },
-                                        leadingIcon = { Icon(Icons.Default.ContentCopy, contentDescription = null) },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Default.ContentCopy,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        },
                                         onClick = {
                                             showMenu = false
                                             val cleanUrl = viewModel.cleanUrl(url)
@@ -511,7 +542,13 @@ fun PeekOverlayScreen(
                                     )
                                     DropdownMenuItem(
                                         text = { Text("Reload") },
-                                        leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null) },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Default.Refresh,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        },
                                         onClick = {
                                             showMenu = false
                                             webViewInstance?.reload()
@@ -520,7 +557,11 @@ fun PeekOverlayScreen(
                                 }
                             }
                             IconButton(onClick = { closeAnimated() }) {
-                                Icon(Icons.Default.Close, contentDescription = "Close")
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = "Close",
+                                    tint = MaterialTheme.colorScheme.onSurface
+                                )
                             }
                         }
                     }
