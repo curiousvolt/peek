@@ -46,17 +46,22 @@ private val LightColorScheme = lightColorScheme(
 @Composable
 fun PeekBrowserTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    accentColorName: String = "classic",
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
+    val primaryColor = when (accentColorName) {
+        "blue" -> Color(0xFF24A1DE)
+        "pink" -> Color(0xFFEC4899)
+        "green" -> Color(0xFF10B981)
+        "purple" -> Color(0xFF8B5CF6)
+        else -> if (darkTheme) AccentLightGrey else AccentBlack
     }
+
+    val baseColorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
+    val colorScheme = baseColorScheme.copy(
+        primary = primaryColor
+    )
 
     MaterialTheme(
         colorScheme = colorScheme,

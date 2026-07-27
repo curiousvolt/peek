@@ -25,6 +25,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.asImageBitmap
@@ -232,7 +234,55 @@ fun SetupScreen(viewModel: BrowserViewModel, modifier: Modifier = Modifier) {
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
+                    
+                    Text(
+                        text = "App Accent Color",
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp, start = 4.dp)
+                    )
+                    
+                    val currentAccent by viewModel.accentColor.collectAsState()
+                    val accents = listOf(
+                        Triple("classic", "Slate", MaterialTheme.colorScheme.onSurface),
+                        Triple("blue", "Blue", Color(0xFF24A1DE)),
+                        Triple("pink", "Pink", Color(0xFFEC4899)),
+                        Triple("green", "Green", Color(0xFF10B981)),
+                        Triple("purple", "Purple", Color(0xFF8B5CF6))
+                    )
+                    
+                    Card(
+                        shape = RoundedCornerShape(16.dp),
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            accents.forEach { (key, name, color) ->
+                                val isSelected = currentAccent == key
+                                Box(
+                                    modifier = Modifier
+                                        .size(36.dp)
+                                        .clip(CircleShape)
+                                        .background(color)
+                                        .border(
+                                            width = if (isSelected) 3.dp else 0.dp,
+                                            color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                            shape = CircleShape
+                                        )
+                                        .clickable { viewModel.setAccentColor(key) }
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(28.dp))
                     
                     Text(
                         text = "Pop-out Browsers",
@@ -436,7 +486,10 @@ fun PeekOverlayScreen(
                 tonalElevation = 8.dp
             ) {
                 Column(
-                    modifier = Modifier.fillMaxSize().navigationBarsPadding()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .navigationBarsPadding()
+                        .blur(if (showBrowserSelector) 16.dp else 0.dp)
                 ) {
                     // Header Drag Zone (Drag Handle + Title / Actions Row)
                     Column(

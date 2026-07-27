@@ -10,6 +10,8 @@ import com.example.browser.viewmodel.BrowserViewModel
 import com.example.ui.theme.PeekBrowserTheme
 import android.content.Intent
 import androidx.core.net.toUri
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 
 class MainActivity : ComponentActivity() {
     private val browserViewModel: BrowserViewModel by viewModels()
@@ -46,10 +48,15 @@ class MainActivity : ComponentActivity() {
             return
         }
 
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            window.setBackgroundBlurRadius(80) // Frosted glass blur behind our transparent Activity window
+        }
+
         browserViewModel.initUrl(intentUrl)
         
         setContent {
-            PeekBrowserTheme {
+            val accentColor by browserViewModel.accentColor.collectAsState(initial = "classic")
+            PeekBrowserTheme(accentColorName = accentColor) {
                 MainBrowserScreen(
                     viewModel = browserViewModel,
                     onClose = { finish() },

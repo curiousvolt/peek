@@ -60,6 +60,14 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val _fallbackBrowser = MutableStateFlow(sharedPrefs.getString("fallback_browser", "") ?: "")
     val fallbackBrowser: StateFlow<String> = _fallbackBrowser.asStateFlow()
 
+    private val _accentColor = MutableStateFlow(sharedPrefs.getString("accent_color", "classic") ?: "classic")
+    val accentColor: StateFlow<String> = _accentColor.asStateFlow()
+
+    fun setAccentColor(accent: String) {
+        _accentColor.value = accent
+        sharedPrefs.edit().putString("accent_color", accent).apply()
+    }
+
     @Suppress("unused")
     fun setFallbackBrowser(packageName: String) {
         _fallbackBrowser.value = packageName
