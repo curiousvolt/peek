@@ -179,6 +179,12 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun cleanUrl(url: String): String {
         try {
+            val lowerUrl = url.lowercase()
+            val skipCleaningKeywords = listOf("unsubscribe", "optout", "opt-out", "verify", "confirm", "newsletter", "login", "signin", "sign-in", "register")
+            if (skipCleaningKeywords.any { lowerUrl.contains(it) }) {
+                return url
+            }
+
             val uri = url.toUri()
             if (uri.query.isNullOrEmpty()) return url
 

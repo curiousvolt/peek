@@ -55,7 +55,6 @@ class AdBlockerEngine {
     private val adKeywords = listOf(
         "/adserver/",
         "/pagead/",
-        "/ads/",
         "/ad_frame",
         "ad_type=",
         "ad_slot=",
@@ -66,7 +65,7 @@ class AdBlockerEngine {
         "analytics.js",
         "gtag/js",
         "pixel.gif",
-        "telemetry",
+        "/telemetry-api/",
         "tracking_code",
     )
 
