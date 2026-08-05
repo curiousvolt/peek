@@ -21,10 +21,13 @@ class MainActivity : ComponentActivity() {
         browserViewModel.checkPermissions()
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIntent(intent)
+    }
+
+    private fun handleIntent(intent: Intent) {
         val intentUrl = intent.dataString
         val callerPackage = referrer?.host ?: intent.getStringExtra(android.provider.Browser.EXTRA_APPLICATION_ID)
         
@@ -49,11 +52,18 @@ class MainActivity : ComponentActivity() {
             return
         }
 
+        browserViewModel.initUrl(intentUrl)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
             window.setBackgroundBlurRadius(80) // Frosted glass blur behind our transparent Activity window
         }
 
-        browserViewModel.initUrl(intentUrl)
+        handleIntent(intent)
         
         setContent {
             val accentColor by browserViewModel.accentColor.collectAsState(initial = "classic")
